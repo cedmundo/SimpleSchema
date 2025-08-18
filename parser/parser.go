@@ -9,6 +9,7 @@ import (
 	"github.com/cedmundo/SimpleSchema/lexer"
 )
 
+// Parser handles the expression and declaration parsing
 type Parser struct {
 	lex *lexer.Lexer
 }

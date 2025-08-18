@@ -12,6 +12,7 @@ type Binding struct {
 	Name  lexer.Token
 	Type  Expr
 	Value Expr
+	Meta  Meta
 }
 
 var (
@@ -44,6 +45,14 @@ func (p *Parser) parseBinding() (Binding, error) {
 	_, err = p.expect(singleEqualPunct)
 	if err == nil {
 		binding.Value, err = p.parseExpr()
+		if err != nil {
+			return binding, fmt.Errorf("%w: %w", ErrInvalidBinding, err)
+		}
+	}
+
+	err = p.checkAhead(keywordMeta)
+	if err == nil {
+		binding.Meta, err = p.parseMeta()
 		if err != nil {
 			return binding, fmt.Errorf("%w: %w", ErrInvalidBinding, err)
 		}

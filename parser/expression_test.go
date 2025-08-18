@@ -51,121 +51,48 @@ func TestParser_parseAtomExpr(t *testing.T) {
 			name:   "successfully parses empty record",
 			source: "record{}",
 			wantExpr: &RecordExpr{
-				Fields: make([]Field, 0),
+				Fields: make([]Binding, 0),
 			},
 		},
 		{
 			name:   "successfully parses empty variant",
 			source: "variant{}",
 			wantExpr: &VariantExpr{
-				Fields: make([]Field, 0),
+				Fields: make([]Binding, 0),
 			},
 		},
 		{
 			name:   "successfully parses record with a single name-only field",
 			source: "record{ example; }",
-			wantExpr: &RecordExpr{
-				Fields: []Field{{
-					Binding: Binding{Name: lexer.Token{
+			wantExpr: &RecordExpr{Fields: []Binding{
+				{
+					Name: lexer.Token{
 						Tag:   lexer.TokenTagWord,
 						Value: "example",
 						Loc:   lexer.Location{Col: 8},
-					}},
-				}},
-			},
-		},
-		{
-			name:   "successfully parses record with a single name-type field",
-			source: "record{ example: sint32; }",
-			wantExpr: &RecordExpr{
-				Fields: []Field{{
-					Binding: Binding{
-						Name: lexer.Token{
-							Tag:   lexer.TokenTagWord,
-							Value: "example",
-							Loc:   lexer.Location{Col: 8},
-						},
-						Type: &IdentExpr{
-							Value: lexer.Token{
-								Tag:   lexer.TokenTagWord,
-								Value: "sint32",
-								Loc:   lexer.Location{Col: 17},
-							},
-						},
 					},
-				}},
-			},
-		},
-		{
-			name:   "successfully parses record with a single name-type-value field",
-			source: "record{ example: sint32 = 10; }",
-			wantExpr: &RecordExpr{
-				Fields: []Field{{
-					Binding: Binding{
-						Name: lexer.Token{
-							Tag:   lexer.TokenTagWord,
-							Value: "example",
-							Loc:   lexer.Location{Col: 8},
-						},
-						Type: &IdentExpr{
-							Value: lexer.Token{
-								Tag:   lexer.TokenTagWord,
-								Value: "sint32",
-								Loc:   lexer.Location{Col: 17},
-							},
-						},
-						Value: &LiteralExpr{
-							Value: lexer.Token{
-								Tag:   lexer.TokenTagDecInt,
-								Value: "10",
-								Loc:   lexer.Location{Col: 26},
-							},
-						},
-					},
-				}},
-			},
+				},
+			}},
 		},
 		{
 			name:   "successfully parses record with a multiple fields",
 			source: "record{ example1; example2; }",
-			wantExpr: &RecordExpr{
-				Fields: []Field{
-					{
-						Binding: Binding{Name: lexer.Token{
-							Tag:   lexer.TokenTagWord,
-							Value: "example1",
-							Loc:   lexer.Location{Col: 8},
-						}},
-					},
-					{
-						Binding: Binding{Name: lexer.Token{
-							Tag:   lexer.TokenTagWord,
-							Value: "example2",
-							Loc:   lexer.Location{Col: 18},
-						}},
+			wantExpr: &RecordExpr{Fields: []Binding{
+				{
+					Name: lexer.Token{
+						Tag:   lexer.TokenTagWord,
+						Value: "example1",
+						Loc:   lexer.Location{Col: 8},
 					},
 				},
-			},
-		},
-		{
-			name:   "successfully parses record with a field with metadata",
-			source: "record{ meta x; example; }",
-			wantExpr: &RecordExpr{
-				Fields: []Field{{
-					Metadata: &IdentExpr{
-						Value: lexer.Token{
-							Tag:   lexer.TokenTagWord,
-							Value: "x",
-							Loc:   lexer.Location{Col: 13},
-						},
-					},
-					Binding: Binding{Name: lexer.Token{
+				{
+					Name: lexer.Token{
 						Tag:   lexer.TokenTagWord,
-						Value: "example",
-						Loc:   lexer.Location{Col: 16},
-					}},
-				}},
-			},
+						Value: "example2",
+						Loc:   lexer.Location{Col: 18},
+					},
+				},
+			}},
 		},
 		{
 			name:    "fails to parse a group, identifier or literal",
@@ -431,6 +358,123 @@ func TestParser_parseSusbcriptExpr(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			p := NewFromString("", tt.source)
 			actualExpr, actualErr := p.parseSubscriptExpr()
+			if tt.wantErr != nil {
+				assert.ErrorIs(t, actualErr, tt.wantErr)
+			} else {
+				assert.NoError(t, actualErr)
+				assert.Equal(t, tt.wantExpr, actualExpr)
+			}
+		})
+	}
+}
+
+func TestParser_parseUnaryRef(t *testing.T) {
+	cases := []struct {
+		name     string
+		source   string
+		wantExpr Expr
+		wantErr  error
+	}{
+		{
+			name:   "sucessfully parses no-ref operation",
+			source: "a",
+			wantExpr: &IdentExpr{
+				Value: lexer.Token{
+					Tag:   lexer.TokenTagWord,
+					Value: "a",
+					Loc:   lexer.Location{Col: 0},
+				},
+			},
+		},
+		{
+			name:   "sucessfully parses ref operation",
+			source: "*a",
+			wantExpr: &RefExpr{
+				Operand: &IdentExpr{
+					Value: lexer.Token{
+						Tag:   lexer.TokenTagWord,
+						Value: "a",
+						Loc:   lexer.Location{Col: 1},
+					},
+				},
+			},
+		},
+		{
+			name:    "fails to parse invalid operation",
+			source:  "**",
+			wantErr: ErrWasExpectingAtom,
+		},
+	}
+	for _, tt := range cases {
+		t.Run(tt.name, func(t *testing.T) {
+			p := NewFromString("", tt.source)
+			actualExpr, actualErr := p.parseUnaryRef()
+			if tt.wantErr != nil {
+				assert.ErrorIs(t, actualErr, tt.wantErr)
+			} else {
+				assert.NoError(t, actualErr)
+				assert.Equal(t, tt.wantExpr, actualExpr)
+			}
+		})
+	}
+}
+
+func TestParser_parseUnaryDir(t *testing.T) {
+	cases := []struct {
+		name     string
+		source   string
+		wantExpr Expr
+		wantErr  error
+	}{
+		{
+			name:   "sucessfully parses no-dir operation",
+			source: "a",
+			wantExpr: &IdentExpr{
+				Value: lexer.Token{
+					Tag:   lexer.TokenTagWord,
+					Value: "a",
+					Loc:   lexer.Location{Col: 0},
+				},
+			},
+		},
+		{
+			name:   "sucessfully parses dir operation",
+			source: "in a",
+			wantExpr: &DirInExpr{
+				Operand: &IdentExpr{
+					Value: lexer.Token{
+						Tag:   lexer.TokenTagWord,
+						Value: "a",
+						Loc:   lexer.Location{Col: 3},
+					},
+				},
+			},
+		},
+		{
+			name:   "sucessfully parses dir operation with pointer",
+			source: "out *a",
+			wantExpr: &DirOutExpr{
+				Operand: &RefExpr{
+					Operand: &IdentExpr{
+						Value: lexer.Token{
+							Tag:   lexer.TokenTagWord,
+							Value: "a",
+							Loc:   lexer.Location{Col: 5},
+						},
+					},
+				},
+			},
+		},
+		{
+			name:    "fails to parse invalid dir operation",
+			source:  "in +",
+			wantErr: ErrWasExpectingAtom,
+		},
+	}
+	for _, tt := range cases {
+		t.Run(tt.name, func(t *testing.T) {
+			p := NewFromString("", tt.source)
+			actualExpr, actualErr := p.parseUnaryDir()
 			if tt.wantErr != nil {
 				assert.ErrorIs(t, actualErr, tt.wantErr)
 			} else {

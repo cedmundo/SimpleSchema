@@ -21,20 +21,14 @@ type IdentExpr struct {
 	Value lexer.Token
 }
 
-// Field an individual binding with optional metadata
-type Field struct {
-	Metadata Expr
-	Binding  Binding
-}
-
 // RecordExpr is a type product
 type RecordExpr struct {
-	Fields []Field
+	Fields []Binding
 }
 
 // VariantExpr is a type coproduct
 type VariantExpr struct {
-	Fields []Field
+	Fields []Binding
 }
 
 // LookupExpr is a lookup operation to search name within a namespace
@@ -130,6 +124,8 @@ func (IndexExpr) expr() {}
 
 func (CallExpr) expr() {}
 
+func (CallExpr) meta() {}
+
 func (RefExpr) expr() {}
 
 func (DirInExpr) expr() {}
@@ -220,7 +216,7 @@ func (p *Parser) parseVariantExpr() (Expr, error) {
 	return &VariantExpr{fields}, nil
 }
 
-func (p *Parser) parseFields() ([]Field, error) {
+func (p *Parser) parseFields() ([]Binding, error) {
 	_, err := p.expect(openingCBR)
 	if err != nil {
 		return nil, err
@@ -232,38 +228,24 @@ func (p *Parser) parseFields() ([]Field, error) {
 		return nil, err
 	}
 
-	fields := make([]Field, 0)
+	bindings := make([]Binding, 0)
 	for {
-		field := Field{}
 		err = p.checkAhead(closingCBR)
 		if err == nil {
 			break
 		}
 
-		_, err = p.expect(keywordMeta)
-		if err == nil {
-			field.Metadata, err = p.parseExpr()
-			if err != nil {
-				return fields, err
-			}
-
-			_, err = p.expect(eolToken)
-			if err != nil {
-				return fields, err
-			}
-		}
-
-		field.Binding, err = p.parseBinding()
+		binding, err := p.parseBinding()
 		if err != nil {
-			return fields, err
+			return bindings, err
 		}
 
 		_, err = p.expect(eolToken)
 		if err != nil {
-			return fields, err
+			return bindings, err
 		}
 
-		fields = append(fields, field)
+		bindings = append(bindings, binding)
 	}
 
 	_, err = p.expect(closingCBR)
@@ -271,7 +253,7 @@ func (p *Parser) parseFields() ([]Field, error) {
 		return nil, ErrUnclosedBlock
 	}
 
-	return fields, nil
+	return bindings, nil
 }
 
 func (p *Parser) parseAtomExpr() (Expr, error) {
