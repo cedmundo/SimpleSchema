@@ -57,8 +57,16 @@ func (t Token) String() string {
 	case TokenTagString:
 		return fmt.Sprintf("`STRING '%s'`", t.Value)
 	case TokenTagWord:
+		if t.Value == "" {
+			return fmt.Sprintf("`ANY WORD`")
+		}
+
 		return fmt.Sprintf("`WORD '%s'`", t.Value)
 	case TokenTagPunct:
+		if t.Value == "" {
+			return fmt.Sprintf("`ANY PUNCT`")
+		}
+
 		return fmt.Sprintf("`PUNCT '%s'`", t.Value)
 	}
 	panic("unreachable code: unhandled tag in Token.String()")
