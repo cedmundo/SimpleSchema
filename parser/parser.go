@@ -14,6 +14,11 @@ type Parser struct {
 	lex *lexer.Lexer
 }
 
+// SourceUnit is a file containing definitions
+type SourceUnit struct {
+	Decls []Decl
+}
+
 var (
 	// ErrUnexpectedToken returned after the next token in stream does not match certain rules
 	ErrUnexpectedToken = errors.New("unexpected token")
@@ -43,7 +48,9 @@ var (
 	singleEqualPunct = lexer.Token{Tag: lexer.TokenTagPunct, Value: "="}
 	singleArrowPunct = lexer.Token{Tag: lexer.TokenTagPunct, Value: "->"}
 
-	eolToken = lexer.Token{Tag: lexer.TokenTagEOL}
+	eolToken  = lexer.Token{Tag: lexer.TokenTagEOL}
+	eofToken  = lexer.Token{Tag: lexer.TokenTagEOF}
+	wordToken = lexer.Token{Tag: lexer.TokenTagWord}
 )
 
 func New(filename string, content io.RuneReader) *Parser {
@@ -103,4 +110,13 @@ func (p *Parser) checkAhead(expectedTokens ...lexer.Token) error {
 	}
 
 	return p.lex.Unread(token)
+}
+
+func (p *Parser) ParseFile() (*SourceUnit, error) {
+	decls, err := p.parseRootBlock()
+	if err != nil {
+		return nil, err
+	}
+
+	return &SourceUnit{Decls: decls}, nil
 }
