@@ -91,3 +91,21 @@ func TestParser_checkAhead(t *testing.T) {
 	assert.Equal(t, readToken.Tag, lexer.TokenTagWord)
 	assert.Equal(t, readToken.Value, "type")
 }
+
+func TestParser_ParseFile(t *testing.T) {
+	p := NewFromString("TestParser_ahead", "module example\n")
+
+	ast, err := p.ParseFile()
+	assert.NoError(t, err)
+
+	assert.Equal(t, &SourceUnit{
+		Decls: []Decl{
+			&ModuleDecl{
+				Name: lexer.Token{
+					Tag:   lexer.TokenTagWord,
+					Value: "example",
+				},
+			},
+		},
+	}, ast)
+}
