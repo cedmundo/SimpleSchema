@@ -23,11 +23,6 @@ func TestParser_expect(t *testing.T) {
 			expectToken: lexer.Token{
 				Tag:   lexer.TokenTagWord,
 				Value: "module",
-				Loc: lexer.Location{
-					File: "read import keyword from single option",
-					Row:  0,
-					Col:  0,
-				},
 			},
 			expectNext: lexer.TokenTagEOF,
 		},
@@ -38,11 +33,6 @@ func TestParser_expect(t *testing.T) {
 			expectToken: lexer.Token{
 				Tag:   lexer.TokenTagWord,
 				Value: "module",
-				Loc: lexer.Location{
-					File: "read import keyword from many options",
-					Row:  0,
-					Col:  0,
-				},
 			},
 			expectNext: lexer.TokenTagEOF,
 		},
@@ -53,11 +43,6 @@ func TestParser_expect(t *testing.T) {
 			expectToken: lexer.Token{
 				Tag:   lexer.TokenTagWord,
 				Value: "module",
-				Loc: lexer.Location{
-					File: "read import keyword from many options with many types",
-					Row:  0,
-					Col:  0,
-				},
 			},
 			expectNext: lexer.TokenTagEOF,
 		},

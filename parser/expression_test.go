@@ -21,7 +21,6 @@ func TestParser_parseAtomExpr(t *testing.T) {
 				Value: lexer.Token{
 					Tag:   lexer.TokenTagDecInt,
 					Value: "1234",
-					Loc:   lexer.Location{Row: 0, Col: 0},
 				},
 			},
 		},
@@ -32,7 +31,6 @@ func TestParser_parseAtomExpr(t *testing.T) {
 				Value: lexer.Token{
 					Tag:   lexer.TokenTagWord,
 					Value: "id",
-					Loc:   lexer.Location{Row: 0, Col: 0},
 				},
 			},
 		},
@@ -43,7 +41,6 @@ func TestParser_parseAtomExpr(t *testing.T) {
 				Value: lexer.Token{
 					Tag:   lexer.TokenTagDecInt,
 					Value: "12",
-					Loc:   lexer.Location{Row: 0, Col: 1},
 				},
 			},
 		},
@@ -69,7 +66,6 @@ func TestParser_parseAtomExpr(t *testing.T) {
 					Name: lexer.Token{
 						Tag:   lexer.TokenTagWord,
 						Value: "example",
-						Loc:   lexer.Location{Col: 8},
 					},
 				},
 			}},
@@ -82,14 +78,12 @@ func TestParser_parseAtomExpr(t *testing.T) {
 					Name: lexer.Token{
 						Tag:   lexer.TokenTagWord,
 						Value: "example1",
-						Loc:   lexer.Location{Col: 8},
 					},
 				},
 				{
 					Name: lexer.Token{
 						Tag:   lexer.TokenTagWord,
 						Value: "example2",
-						Loc:   lexer.Location{Col: 18},
 					},
 				},
 			}},
@@ -168,7 +162,6 @@ func TestParser_parseSusbcriptExpr(t *testing.T) {
 				Value: lexer.Token{
 					Tag:   lexer.TokenTagWord,
 					Value: "a",
-					Loc:   lexer.Location{Col: 0},
 				},
 			},
 		},
@@ -180,7 +173,6 @@ func TestParser_parseSusbcriptExpr(t *testing.T) {
 					Value: lexer.Token{
 						Tag:   lexer.TokenTagWord,
 						Value: "a",
-						Loc:   lexer.Location{Col: 0},
 					},
 				},
 			},
@@ -193,14 +185,12 @@ func TestParser_parseSusbcriptExpr(t *testing.T) {
 					Value: lexer.Token{
 						Tag:   lexer.TokenTagWord,
 						Value: "a",
-						Loc:   lexer.Location{Col: 0},
 					},
 				},
 				Index: &LiteralExpr{
 					Value: lexer.Token{
 						Tag:   lexer.TokenTagDecInt,
 						Value: "1",
-						Loc:   lexer.Location{Col: 2},
 					},
 				},
 			},
@@ -213,7 +203,6 @@ func TestParser_parseSusbcriptExpr(t *testing.T) {
 					Value: lexer.Token{
 						Tag:   lexer.TokenTagWord,
 						Value: "a",
-						Loc:   lexer.Location{Col: 0},
 					},
 				},
 				Args: []Expr{},
@@ -227,14 +216,12 @@ func TestParser_parseSusbcriptExpr(t *testing.T) {
 					Value: lexer.Token{
 						Tag:   lexer.TokenTagWord,
 						Value: "a",
-						Loc:   lexer.Location{Col: 0},
 					},
 				},
 				Args: []Expr{&LiteralExpr{
 					Value: lexer.Token{
 						Tag:   lexer.TokenTagDecInt,
 						Value: "1",
-						Loc:   lexer.Location{Col: 2},
 					},
 				}},
 			},
@@ -247,14 +234,12 @@ func TestParser_parseSusbcriptExpr(t *testing.T) {
 					Value: lexer.Token{
 						Tag:   lexer.TokenTagWord,
 						Value: "a",
-						Loc:   lexer.Location{Col: 0},
 					},
 				},
 				Args: []Expr{&LiteralExpr{
 					Value: lexer.Token{
 						Tag:   lexer.TokenTagDecInt,
 						Value: "1",
-						Loc:   lexer.Location{Col: 2},
 					},
 				}},
 			},
@@ -267,7 +252,6 @@ func TestParser_parseSusbcriptExpr(t *testing.T) {
 					Value: lexer.Token{
 						Tag:   lexer.TokenTagWord,
 						Value: "a",
-						Loc:   lexer.Location{Col: 0},
 					},
 				},
 				Args: []Expr{
@@ -275,14 +259,12 @@ func TestParser_parseSusbcriptExpr(t *testing.T) {
 						Value: lexer.Token{
 							Tag:   lexer.TokenTagDecInt,
 							Value: "1",
-							Loc:   lexer.Location{Col: 2},
 						},
 					},
 					&LiteralExpr{
 						Value: lexer.Token{
 							Tag:   lexer.TokenTagDecInt,
 							Value: "2",
-							Loc:   lexer.Location{Col: 5},
 						},
 					},
 				},
@@ -296,14 +278,12 @@ func TestParser_parseSusbcriptExpr(t *testing.T) {
 					Value: lexer.Token{
 						Tag:   lexer.TokenTagWord,
 						Value: "a",
-						Loc:   lexer.Location{Col: 0},
 					},
 				},
 				Lookup: &IdentExpr{
 					Value: lexer.Token{
 						Tag:   lexer.TokenTagWord,
 						Value: "b",
-						Loc:   lexer.Location{Col: 2},
 					},
 				},
 			},
@@ -318,7 +298,6 @@ func TestParser_parseSusbcriptExpr(t *testing.T) {
 							Value: lexer.Token{
 								Tag:   lexer.TokenTagWord,
 								Value: "a",
-								Loc:   lexer.Location{Col: 0},
 							},
 						},
 						Args: []Expr{},
@@ -328,7 +307,6 @@ func TestParser_parseSusbcriptExpr(t *testing.T) {
 					Value: lexer.Token{
 						Tag:   lexer.TokenTagWord,
 						Value: "b",
-						Loc:   lexer.Location{Col: 6},
 					},
 				},
 			},
@@ -382,7 +360,6 @@ func TestParser_parseUnaryRef(t *testing.T) {
 				Value: lexer.Token{
 					Tag:   lexer.TokenTagWord,
 					Value: "a",
-					Loc:   lexer.Location{Col: 0},
 				},
 			},
 		},
@@ -394,7 +371,6 @@ func TestParser_parseUnaryRef(t *testing.T) {
 					Value: lexer.Token{
 						Tag:   lexer.TokenTagWord,
 						Value: "a",
-						Loc:   lexer.Location{Col: 1},
 					},
 				},
 			},
@@ -433,7 +409,6 @@ func TestParser_parseUnaryDir(t *testing.T) {
 				Value: lexer.Token{
 					Tag:   lexer.TokenTagWord,
 					Value: "a",
-					Loc:   lexer.Location{Col: 0},
 				},
 			},
 		},
@@ -445,7 +420,6 @@ func TestParser_parseUnaryDir(t *testing.T) {
 					Value: lexer.Token{
 						Tag:   lexer.TokenTagWord,
 						Value: "a",
-						Loc:   lexer.Location{Col: 3},
 					},
 				},
 			},
@@ -459,7 +433,6 @@ func TestParser_parseUnaryDir(t *testing.T) {
 						Value: lexer.Token{
 							Tag:   lexer.TokenTagWord,
 							Value: "a",
-							Loc:   lexer.Location{Col: 5},
 						},
 					},
 				},

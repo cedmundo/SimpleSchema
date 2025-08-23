@@ -281,8 +281,12 @@ func (p *Parser) parseRootBlock() ([]Decl, error) {
 	decls := make([]Decl, 0)
 
 	_, _ = p.expect(eolToken)
-
 	for {
+		err := p.checkAhead(eofToken)
+		if err == nil {
+			break
+		}
+
 		decl, err := p.parseDecl()
 		if err != nil {
 			return nil, err

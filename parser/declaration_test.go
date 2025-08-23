@@ -3,6 +3,8 @@ package parser
 import (
 	"testing"
 
+	_ "embed"
+
 	"github.com/cedmundo/SimpleSchema/lexer"
 	"github.com/stretchr/testify/assert"
 )
@@ -21,14 +23,12 @@ func TestParser_parseModuleDecl(t *testing.T) {
 				Name: lexer.Token{
 					Tag:   lexer.TokenTagWord,
 					Value: "example",
-					Loc:   lexer.Location{Col: 7},
 				},
 				Meta: &MetaCall{
 					Base: &IdentExpr{
 						Value: lexer.Token{
 							Tag:   lexer.TokenTagWord,
 							Value: "good",
-							Loc:   lexer.Location{Col: 20},
 						},
 					},
 					Args: []Expr{},
@@ -42,7 +42,6 @@ func TestParser_parseModuleDecl(t *testing.T) {
 				Name: lexer.Token{
 					Tag:   lexer.TokenTagWord,
 					Value: "example",
-					Loc:   lexer.Location{Col: 7},
 				},
 			},
 		},
@@ -91,12 +90,10 @@ func TestParser_parseImportDecl(t *testing.T) {
 					{
 						Tag:   lexer.TokenTagWord,
 						Value: "a",
-						Loc:   lexer.Location{Col: 7},
 					},
 					{
 						Tag:   lexer.TokenTagWord,
 						Value: "b",
-						Loc:   lexer.Location{Col: 9},
 					},
 				},
 				Meta: &MetaCall{
@@ -104,7 +101,6 @@ func TestParser_parseImportDecl(t *testing.T) {
 						Value: lexer.Token{
 							Tag:   lexer.TokenTagWord,
 							Value: "c",
-							Loc:   lexer.Location{Col: 16},
 						},
 					},
 					Args: []Expr{},
@@ -119,7 +115,6 @@ func TestParser_parseImportDecl(t *testing.T) {
 					{
 						Tag:   lexer.TokenTagWord,
 						Value: "a",
-						Loc:   lexer.Location{Col: 7},
 					},
 				},
 				Meta: &MetaCall{
@@ -127,7 +122,6 @@ func TestParser_parseImportDecl(t *testing.T) {
 						Value: lexer.Token{
 							Tag:   lexer.TokenTagWord,
 							Value: "c",
-							Loc:   lexer.Location{Col: 14},
 						},
 					},
 					Args: []Expr{},
@@ -142,7 +136,6 @@ func TestParser_parseImportDecl(t *testing.T) {
 					{
 						Tag:   lexer.TokenTagWord,
 						Value: "a",
-						Loc:   lexer.Location{Col: 7},
 					},
 				},
 			},
@@ -196,13 +189,11 @@ func TestParser_parseTypeDecl(t *testing.T) {
 				Name: lexer.Token{
 					Tag:   lexer.TokenTagWord,
 					Value: "a",
-					Loc:   lexer.Location{Col: 5},
 				},
 				Shape: &IdentExpr{
 					Value: lexer.Token{
 						Tag:   lexer.TokenTagWord,
 						Value: "b",
-						Loc:   lexer.Location{Col: 7},
 					},
 				},
 				Meta: &MetaCall{
@@ -210,7 +201,6 @@ func TestParser_parseTypeDecl(t *testing.T) {
 						Value: lexer.Token{
 							Tag:   lexer.TokenTagWord,
 							Value: "c",
-							Loc:   lexer.Location{Col: 14},
 						},
 					},
 					Args: []Expr{},
@@ -224,13 +214,11 @@ func TestParser_parseTypeDecl(t *testing.T) {
 				Name: lexer.Token{
 					Tag:   lexer.TokenTagWord,
 					Value: "a",
-					Loc:   lexer.Location{Col: 5},
 				},
 				Shape: &IdentExpr{
 					Value: lexer.Token{
 						Tag:   lexer.TokenTagWord,
 						Value: "b",
-						Loc:   lexer.Location{Col: 7},
 					},
 				},
 			},
@@ -242,7 +230,6 @@ func TestParser_parseTypeDecl(t *testing.T) {
 				Name: lexer.Token{
 					Tag:   lexer.TokenTagWord,
 					Value: "a",
-					Loc:   lexer.Location{Col: 5},
 				},
 			},
 		},
@@ -253,14 +240,12 @@ func TestParser_parseTypeDecl(t *testing.T) {
 				Name: lexer.Token{
 					Tag:   lexer.TokenTagWord,
 					Value: "a",
-					Loc:   lexer.Location{Col: 5},
 				},
 				Meta: &MetaCall{
 					Base: &IdentExpr{
 						Value: lexer.Token{
 							Tag:   lexer.TokenTagWord,
 							Value: "c",
-							Loc:   lexer.Location{Col: 12},
 						},
 					},
 					Args: []Expr{},
@@ -312,27 +297,23 @@ func TestParser_parseProcDecl(t *testing.T) {
 					Name: lexer.Token{
 						Tag:   lexer.TokenTagWord,
 						Value: "a",
-						Loc:   lexer.Location{Col: 6},
 					},
 				},
 				Name: lexer.Token{
 					Tag:   lexer.TokenTagWord,
 					Value: "b",
-					Loc:   lexer.Location{Col: 9},
 				},
 				Params: []Binding{
 					{
 						Name: lexer.Token{
 							Tag:   lexer.TokenTagWord,
 							Value: "c",
-							Loc:   lexer.Location{Col: 11},
 						},
 					},
 					{
 						Name: lexer.Token{
 							Tag:   lexer.TokenTagWord,
 							Value: "d",
-							Loc:   lexer.Location{Col: 14},
 						},
 					},
 				},
@@ -340,7 +321,6 @@ func TestParser_parseProcDecl(t *testing.T) {
 					Value: lexer.Token{
 						Tag:   lexer.TokenTagWord,
 						Value: "e",
-						Loc:   lexer.Location{Col: 20},
 					},
 				},
 				Meta: &MetaCall{
@@ -348,7 +328,6 @@ func TestParser_parseProcDecl(t *testing.T) {
 						Value: lexer.Token{
 							Tag:   lexer.TokenTagWord,
 							Value: "f",
-							Loc:   lexer.Location{Col: 27},
 						},
 					},
 					Args: []Expr{},
@@ -363,27 +342,23 @@ func TestParser_parseProcDecl(t *testing.T) {
 					Name: lexer.Token{
 						Tag:   lexer.TokenTagWord,
 						Value: "a",
-						Loc:   lexer.Location{Col: 6},
 					},
 				},
 				Name: lexer.Token{
 					Tag:   lexer.TokenTagWord,
 					Value: "b",
-					Loc:   lexer.Location{Col: 9},
 				},
 				Params: []Binding{
 					{
 						Name: lexer.Token{
 							Tag:   lexer.TokenTagWord,
 							Value: "c",
-							Loc:   lexer.Location{Col: 11},
 						},
 					},
 					{
 						Name: lexer.Token{
 							Tag:   lexer.TokenTagWord,
 							Value: "d",
-							Loc:   lexer.Location{Col: 14},
 						},
 					},
 				},
@@ -391,7 +366,6 @@ func TestParser_parseProcDecl(t *testing.T) {
 					Value: lexer.Token{
 						Tag:   lexer.TokenTagWord,
 						Value: "e",
-						Loc:   lexer.Location{Col: 20},
 					},
 				},
 			},
@@ -403,21 +377,18 @@ func TestParser_parseProcDecl(t *testing.T) {
 				Name: lexer.Token{
 					Tag:   lexer.TokenTagWord,
 					Value: "b",
-					Loc:   lexer.Location{Col: 5},
 				},
 				Params: []Binding{
 					{
 						Name: lexer.Token{
 							Tag:   lexer.TokenTagWord,
 							Value: "c",
-							Loc:   lexer.Location{Col: 7},
 						},
 					},
 					{
 						Name: lexer.Token{
 							Tag:   lexer.TokenTagWord,
 							Value: "d",
-							Loc:   lexer.Location{Col: 10},
 						},
 					},
 				},
@@ -425,7 +396,6 @@ func TestParser_parseProcDecl(t *testing.T) {
 					Value: lexer.Token{
 						Tag:   lexer.TokenTagWord,
 						Value: "e",
-						Loc:   lexer.Location{Col: 16},
 					},
 				},
 			},
@@ -437,14 +407,12 @@ func TestParser_parseProcDecl(t *testing.T) {
 				Name: lexer.Token{
 					Tag:   lexer.TokenTagWord,
 					Value: "b",
-					Loc:   lexer.Location{Col: 5},
 				},
 				Params: []Binding{
 					{
 						Name: lexer.Token{
 							Tag:   lexer.TokenTagWord,
 							Value: "c",
-							Loc:   lexer.Location{Col: 7},
 						},
 					},
 				},
@@ -452,7 +420,6 @@ func TestParser_parseProcDecl(t *testing.T) {
 					Value: lexer.Token{
 						Tag:   lexer.TokenTagWord,
 						Value: "e",
-						Loc:   lexer.Location{Col: 13},
 					},
 				},
 			},
@@ -464,14 +431,12 @@ func TestParser_parseProcDecl(t *testing.T) {
 				Name: lexer.Token{
 					Tag:   lexer.TokenTagWord,
 					Value: "b",
-					Loc:   lexer.Location{Col: 5},
 				},
 				Params: []Binding{},
 				ReturnType: &IdentExpr{
 					Value: lexer.Token{
 						Tag:   lexer.TokenTagWord,
 						Value: "e",
-						Loc:   lexer.Location{Col: 12},
 					},
 				},
 			},
@@ -531,6 +496,185 @@ func TestParser_parseProcDecl(t *testing.T) {
 			} else {
 				assert.NoError(t, actualErr)
 				assert.Equal(t, tt.wantDecl, actualDecl)
+			}
+		})
+	}
+}
+
+var (
+	//go:embed test_files/single_module_decl.sis
+	sourceSingleModuleDecl string
+
+	//go:embed test_files/module_with_imports.sis
+	sourceModuleWithImports string
+
+	//go:embed test_files/simple_declarations.sis
+	sourceSimpleDeclarations string
+
+	//go:embed test_files/declarations_with_metablocks.sis
+	sourceDeclarationsWithMetablocks string
+)
+
+func TestParser_parseRootBlock(t *testing.T) {
+	cases := []struct {
+		name      string
+		source    string
+		wantDecls []Decl
+		wantErr   error
+	}{
+		{
+			name:      "parses empty block",
+			source:    "",
+			wantDecls: []Decl{},
+		},
+		{
+			name:   "parses single module decl",
+			source: sourceSingleModuleDecl,
+			wantDecls: []Decl{
+				&ModuleDecl{
+					Name: lexer.Token{
+						Tag:   lexer.TokenTagWord,
+						Value: "example",
+					},
+				},
+			},
+		},
+		{
+			name:   "parses module with imports",
+			source: sourceModuleWithImports,
+			wantDecls: []Decl{
+				&ModuleDecl{
+					Name: lexer.Token{
+						Tag:   lexer.TokenTagWord,
+						Value: "example",
+					},
+				},
+				&ImportDecl{
+					Path: []lexer.Token{
+						{
+							Tag:   lexer.TokenTagWord,
+							Value: "SDL",
+						},
+					},
+				},
+			},
+		},
+		{
+			name:   "parses block with many simple declarations",
+			source: sourceSimpleDeclarations,
+			wantDecls: []Decl{
+				&ModuleDecl{
+					Name: lexer.Token{
+						Tag:   lexer.TokenTagWord,
+						Value: "example",
+					},
+				},
+				&ImportDecl{
+					Path: []lexer.Token{
+						{
+							Tag:   lexer.TokenTagWord,
+							Value: "SDL",
+						},
+					},
+				},
+				&TypeDecl{
+					Name: lexer.Token{
+						Tag:   lexer.TokenTagWord,
+						Value: "example1",
+					},
+					Shape: &LookupExpr{
+						Namespace: &IdentExpr{
+							Value: lexer.Token{
+								Tag:   lexer.TokenTagWord,
+								Value: "SDL",
+							},
+						},
+						Lookup: &IdentExpr{
+							Value: lexer.Token{
+								Tag:   lexer.TokenTagWord,
+								Value: "sint32",
+							},
+						},
+					},
+				},
+				&ProcDecl{
+					Name: lexer.Token{
+						Tag:   lexer.TokenTagWord,
+						Value: "greet",
+					},
+					Params: []Binding{},
+					ReturnType: &IdentExpr{
+						Value: lexer.Token{
+							Tag:   lexer.TokenTagWord,
+							Value: "string",
+						},
+					},
+				},
+			},
+		},
+		{
+			name:   "parses multiple declarations with metablock",
+			source: sourceDeclarationsWithMetablocks,
+			wantDecls: []Decl{
+				&TypeDecl{
+					Name: lexer.Token{
+						Tag:   lexer.TokenTagWord,
+						Value: "example",
+					},
+					Shape: &IdentExpr{
+						Value: lexer.Token{
+							Tag:   lexer.TokenTagWord,
+							Value: "int",
+						},
+					},
+					Meta: MetaBlock([]Meta{
+						&MetaCall{
+							Base: &IdentExpr{
+								Value: lexer.Token{
+									Tag:   lexer.TokenTagWord,
+									Value: "metacall",
+								},
+							},
+							Args: []Expr{},
+						},
+					}),
+				},
+				&ProcDecl{
+					Name: lexer.Token{
+						Tag:   lexer.TokenTagWord,
+						Value: "example",
+					},
+					Params: []Binding{},
+					ReturnType: &IdentExpr{
+						Value: lexer.Token{
+							Tag:   lexer.TokenTagWord,
+							Value: "int",
+						},
+					},
+					Meta: MetaBlock([]Meta{
+						&MetaCall{
+							Base: &IdentExpr{
+								Value: lexer.Token{
+									Tag:   lexer.TokenTagWord,
+									Value: "metacall",
+								},
+							},
+							Args: []Expr{},
+						},
+					}),
+				},
+			},
+		},
+	}
+	for _, tt := range cases {
+		t.Run(tt.name, func(t *testing.T) {
+			p := NewFromString("", tt.source)
+			actualDecls, actualErr := p.parseRootBlock()
+			if tt.wantErr != nil {
+				assert.ErrorIs(t, actualErr, tt.wantErr)
+			} else {
+				assert.NoError(t, actualErr)
+				assert.Equal(t, tt.wantDecls, actualDecls)
 			}
 		})
 	}

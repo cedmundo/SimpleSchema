@@ -22,7 +22,6 @@ func TestParser_parseMeta(t *testing.T) {
 					Value: lexer.Token{
 						Tag:   lexer.TokenTagWord,
 						Value: "m",
-						Loc:   lexer.Location{Col: 5},
 					},
 				},
 				Args: []Expr{},
@@ -42,7 +41,6 @@ func TestParser_parseMeta(t *testing.T) {
 						Value: lexer.Token{
 							Tag:   lexer.TokenTagWord,
 							Value: "m",
-							Loc:   lexer.Location{Col: 7},
 						},
 					},
 					Args: []Expr{},
@@ -58,7 +56,6 @@ func TestParser_parseMeta(t *testing.T) {
 						Value: lexer.Token{
 							Tag:   lexer.TokenTagWord,
 							Value: "m",
-							Loc:   lexer.Location{Col: 7},
 						},
 					},
 					Args: []Expr{},
@@ -68,7 +65,6 @@ func TestParser_parseMeta(t *testing.T) {
 						Value: lexer.Token{
 							Tag:   lexer.TokenTagWord,
 							Value: "n",
-							Loc:   lexer.Location{Col: 12},
 						},
 					},
 					Args: []Expr{},

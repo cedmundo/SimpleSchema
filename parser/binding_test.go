@@ -21,7 +21,6 @@ func TestParser_parseBinding(t *testing.T) {
 				Name: lexer.Token{
 					Tag:   lexer.TokenTagWord,
 					Value: "example",
-					Loc:   lexer.Location{Col: 0},
 				},
 			},
 		},
@@ -32,13 +31,11 @@ func TestParser_parseBinding(t *testing.T) {
 				Name: lexer.Token{
 					Tag:   lexer.TokenTagWord,
 					Value: "example",
-					Loc:   lexer.Location{Col: 0},
 				},
 				Type: &IdentExpr{
 					Value: lexer.Token{
 						Tag:   lexer.TokenTagWord,
 						Value: "sint32",
-						Loc:   lexer.Location{Col: 9},
 					},
 				},
 			},
@@ -50,20 +47,17 @@ func TestParser_parseBinding(t *testing.T) {
 				Name: lexer.Token{
 					Tag:   lexer.TokenTagWord,
 					Value: "example",
-					Loc:   lexer.Location{Col: 0},
 				},
 				Type: &IdentExpr{
 					Value: lexer.Token{
 						Tag:   lexer.TokenTagWord,
 						Value: "sint32",
-						Loc:   lexer.Location{Col: 9},
 					},
 				},
 				Value: &LiteralExpr{
 					Value: lexer.Token{
 						Tag:   lexer.TokenTagDecInt,
 						Value: "10",
-						Loc:   lexer.Location{Col: 18},
 					},
 				},
 			},
@@ -75,14 +69,12 @@ func TestParser_parseBinding(t *testing.T) {
 				Name: lexer.Token{
 					Tag:   lexer.TokenTagWord,
 					Value: "example",
-					Loc:   lexer.Location{Col: 0},
 				},
 				Meta: &MetaCall{
 					Base: &IdentExpr{
 						Value: lexer.Token{
 							Tag:   lexer.TokenTagWord,
 							Value: "m",
-							Loc:   lexer.Location{Col: 13},
 						},
 					},
 					Args: []Expr{},
@@ -96,13 +88,11 @@ func TestParser_parseBinding(t *testing.T) {
 				Name: lexer.Token{
 					Tag:   lexer.TokenTagWord,
 					Value: "example",
-					Loc:   lexer.Location{Col: 0},
 				},
 				Type: &IdentExpr{
 					Value: lexer.Token{
 						Tag:   lexer.TokenTagWord,
 						Value: "sint32",
-						Loc:   lexer.Location{Col: 9},
 					},
 				},
 				Meta: &MetaCall{
@@ -110,7 +100,6 @@ func TestParser_parseBinding(t *testing.T) {
 						Value: lexer.Token{
 							Tag:   lexer.TokenTagWord,
 							Value: "m",
-							Loc:   lexer.Location{Col: 21},
 						},
 					},
 					Args: []Expr{},
@@ -124,20 +113,17 @@ func TestParser_parseBinding(t *testing.T) {
 				Name: lexer.Token{
 					Tag:   lexer.TokenTagWord,
 					Value: "example",
-					Loc:   lexer.Location{Col: 0},
 				},
 				Type: &IdentExpr{
 					Value: lexer.Token{
 						Tag:   lexer.TokenTagWord,
 						Value: "sint32",
-						Loc:   lexer.Location{Col: 9},
 					},
 				},
 				Value: &LiteralExpr{
 					Value: lexer.Token{
 						Tag:   lexer.TokenTagDecInt,
 						Value: "10",
-						Loc:   lexer.Location{Col: 18},
 					},
 				},
 				Meta: &MetaCall{
@@ -145,7 +131,6 @@ func TestParser_parseBinding(t *testing.T) {
 						Value: lexer.Token{
 							Tag:   lexer.TokenTagWord,
 							Value: "m",
-							Loc:   lexer.Location{Col: 26},
 						},
 					},
 					Args: []Expr{},

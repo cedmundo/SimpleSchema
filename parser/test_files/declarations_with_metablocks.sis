@@ -1,0 +1,9 @@
+
+type example int meta {
+	metacall()
+}
+
+proc example() -> int meta {
+	metacall()
+}
+
