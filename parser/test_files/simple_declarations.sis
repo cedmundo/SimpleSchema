@@ -1,0 +1,7 @@
+module example
+import SDL
+
+type example1 SDL.sint32
+
+proc greet() -> string
+

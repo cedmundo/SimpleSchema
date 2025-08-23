@@ -3,6 +3,7 @@ package lexer
 
 import (
 	"errors"
+	"fmt"
 	"io"
 	"slices"
 	"strconv"
@@ -41,8 +42,6 @@ var (
 
 // Lexer is responsible for converting a sequence of characters into a sequence of tokens for parser consumption.
 type Lexer struct {
-	startLoc Location
-	endLoc   Location
 	current  rune
 	consumed bool
 	reader   io.RuneReader
@@ -54,11 +53,8 @@ type tryReadFn func() (Token, error)
 
 // New returns a new lexer using a rune reader
 func New(file string, reader io.RuneReader) *Lexer {
-	loc := Location{File: file}
 	return &Lexer{
-		reader:   reader,
-		startLoc: loc,
-		endLoc:   loc,
+		reader: reader,
 	}
 }
 
@@ -74,22 +70,16 @@ func (l *Lexer) advanceRune() (err error) {
 		return nil
 	}
 
-	l.endLoc.Col += 1
+	/*l.endLoc.Col += 1
 	if l.current == '\n' {
 		l.endLoc.Col = 0
 		l.endLoc.Row += 1
-	}
+	}*/
 	return err
 }
 
 func (l *Lexer) skipSpaces() error {
 	for l.current == ' ' || l.current == '\t' || (l.group != 0 && unicode.IsSpace(l.current)) {
-		l.startLoc.Col += 1
-		if l.current == '\n' {
-			l.startLoc.Col = 0
-			l.startLoc.Row += 1
-		}
-
 		err := l.advanceRune()
 		if err != nil {
 			return err
@@ -101,7 +91,7 @@ func (l *Lexer) skipSpaces() error {
 
 func (l *Lexer) tryReadEOF() (Token, error) {
 	if l.consumed {
-		return Token{Tag: TokenTagEOF, Loc: l.startLoc}, nil
+		return Token{Tag: TokenTagEOF}, nil
 	}
 
 	return Token{}, ErrInvalidCharacter
@@ -112,7 +102,6 @@ func (l *Lexer) tryReadEOL() (Token, error) {
 		return Token{}, ErrInvalidCharacter
 	}
 
-	start := l.startLoc
 	for l.current == '\n' || l.current == ';' {
 		err := l.advanceRune()
 		if err != nil {
@@ -122,7 +111,6 @@ func (l *Lexer) tryReadEOL() (Token, error) {
 
 	return Token{
 		Tag: TokenTagEOL,
-		Loc: start,
 	}, nil
 }
 
@@ -131,7 +119,6 @@ func (l *Lexer) tryReadComment() (Token, error) {
 		return Token{}, ErrInvalidCharacter
 	}
 
-	start := l.startLoc
 	value := strings.Builder{}
 
 	for l.current != '\n' && l.current != 0 {
@@ -152,7 +139,6 @@ func (l *Lexer) tryReadComment() (Token, error) {
 
 	return Token{
 		Tag:   TokenTagComment,
-		Loc:   start,
 		Value: value.String(),
 	}, nil
 }
@@ -163,7 +149,6 @@ func (l *Lexer) tryReadNumber() (Token, error) {
 	}
 
 	tag := TokenTagDecInt
-	start := l.startLoc
 	haveExp := false
 	value := strings.Builder{}
 
@@ -250,7 +235,6 @@ func (l *Lexer) tryReadNumber() (Token, error) {
 
 	return Token{
 		Tag:   tag,
-		Loc:   start,
 		Value: value.String(),
 	}, nil
 
@@ -261,7 +245,6 @@ func (l *Lexer) tryReadString() (Token, error) {
 		return Token{}, ErrInvalidCharacter
 	}
 
-	start := l.startLoc
 	value := strings.Builder{}
 
 	for l.current != '\n' && l.current != 0 {
@@ -295,7 +278,6 @@ func (l *Lexer) tryReadString() (Token, error) {
 
 	return Token{
 		Tag:   TokenTagString,
-		Loc:   start,
 		Value: value.String(),
 	}, nil
 }
@@ -377,9 +359,7 @@ func (l *Lexer) tryReadWord() (Token, error) {
 		return Token{}, ErrInvalidCharacter
 	}
 
-	start := l.startLoc
 	value := strings.Builder{}
-
 	for unicode.IsLetter(l.current) || unicode.IsDigit(l.current) || l.current == '_' {
 		value.WriteRune(l.current)
 		err := l.advanceRune()
@@ -388,17 +368,15 @@ func (l *Lexer) tryReadWord() (Token, error) {
 		}
 	}
 
-	l.endLoc.Col = start.Col + value.Len()
+	// l.endLoc.Col = start.Col + value.Len()
 	return Token{
 		Tag:   TokenTagWord,
-		Loc:   start,
 		Value: value.String(),
 	}, nil
 }
 
 func (l *Lexer) tryReadPunct() (Token, error) {
 	value := strings.Builder{}
-	start := l.startLoc
 	for {
 		if !slices.Contains(punctuations, value.String()+string(l.current)) {
 			break
@@ -415,10 +393,9 @@ func (l *Lexer) tryReadPunct() (Token, error) {
 		return Token{}, ErrInvalidCharacter
 	}
 
-	l.endLoc.Col = start.Col + value.Len()
+	// l.endLoc.Col = start.Col + value.Len()
 	return Token{
 		Tag:   TokenTagPunct,
-		Loc:   start,
 		Value: value.String(),
 	}, nil
 }
@@ -437,18 +414,18 @@ func (l *Lexer) Read() (Token, error) {
 	if l.current == 0 && !l.consumed {
 		err = l.advanceRune()
 		if err != nil {
-			return token, errors.Join(err, token.GetErrorf("cannot read first character"))
+			return token, fmt.Errorf("%w: cannot read first character", err)
 		}
 	}
 
 	err = l.skipSpaces()
 	if err != nil {
-		return token, errors.Join(err, token.GetErrorf("cannot skip spaces"))
+		return token, fmt.Errorf("%w: cannot skip spaces", err)
 	}
 
-	defer func() {
+	/*defer func() {
 		l.startLoc = l.endLoc
-	}()
+	}()*/
 
 	// order is important
 	classifiers := []tryReadFn{
@@ -470,7 +447,7 @@ func (l *Lexer) Read() (Token, error) {
 	}
 
 	token = Token{}
-	return token, errors.Join(ErrCannotTokenize, ErrInvalidCharacter, token.GetErrorf("invalid character: %q", l.current))
+	return token, fmt.Errorf("%w: %w: invalid character: %q", ErrCannotTokenize, ErrInvalidCharacter, l.current)
 }
 
 // Unread attempts to set the given token as the unread token in the lexer. Returns an error if there is already an unread token.

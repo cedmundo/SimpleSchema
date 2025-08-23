@@ -16,8 +16,8 @@ type TokenTag int
 
 // Token is a text span with a tag
 type Token struct {
-	Tag   TokenTag
-	Loc   Location
+	Tag TokenTag
+	// Loc   Location
 	Value string
 }
 
@@ -57,13 +57,17 @@ func (t Token) String() string {
 	case TokenTagString:
 		return fmt.Sprintf("`STRING '%s'`", t.Value)
 	case TokenTagWord:
+		if t.Value == "" {
+			return fmt.Sprintf("`ANY WORD`")
+		}
+
 		return fmt.Sprintf("`WORD '%s'`", t.Value)
 	case TokenTagPunct:
+		if t.Value == "" {
+			return fmt.Sprintf("`ANY PUNCT`")
+		}
+
 		return fmt.Sprintf("`PUNCT '%s'`", t.Value)
 	}
 	panic("unreachable code: unhandled tag in Token.String()")
-}
-
-func (t Token) GetErrorf(msg string, args ...any) error {
-	return fmt.Errorf("%s:%d:%d: %s", t.Loc.File, t.Loc.Row, t.Loc.Col, fmt.Sprintf(msg, args...))
 }
