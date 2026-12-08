@@ -196,9 +196,30 @@ func TestLexer_SingleScans(t *testing.T) {
 			},
 		},
 		{
+			name:  "lex consecutive escape sequences",
+			input: `"\n\t\x41\u3071\\"`,
+			expectedTokens: []lexer.Token{
+				{Tag: lexer.TokenTagString, Value: "\n\tA\u3071\\"},
+				{Tag: lexer.TokenTagEOF},
+			},
+		},
+		{
+			name:  "lex escape followed by escaped quote",
+			input: `"\t\""`,
+			expectedTokens: []lexer.Token{
+				{Tag: lexer.TokenTagString, Value: "\t\""},
+				{Tag: lexer.TokenTagEOF},
+			},
+		},
+		{
+			name:          "lex string broken by new line",
+			input:         "\"a\nb\"",
+			expectedError: lexer.ErrUnterminatedStringLiteral,
+		},
+		{
 			name:          "lex unterminated string",
 			input:         `"a`,
-			expectedError: lexer.ErrMalformedEscapeSequence,
+			expectedError: lexer.ErrUnterminatedStringLiteral,
 		},
 		{
 			name:          "lex invalid escape sequence",
@@ -264,13 +285,22 @@ func TestLexer_SingleScans(t *testing.T) {
 	for _, tt := range cases {
 		t.Run(tt.name, func(t *testing.T) {
 			lex := lexer.NewFromString(tt.name, tt.input)
-			for _, expectedToken := range tt.expectedTokens {
-				actualToken, err := lex.Read()
-				if tt.expectedError != nil {
-					require.ErrorIs(t, err, tt.expectedError)
-					return
+			if tt.expectedError != nil {
+				var err error
+				for {
+					var token lexer.Token
+					token, err = lex.Read()
+					if err != nil || token.Tag == lexer.TokenTagEOF {
+						break
+					}
 				}
 
+				require.ErrorIs(t, err, tt.expectedError)
+				return
+			}
+
+			for _, expectedToken := range tt.expectedTokens {
+				actualToken, err := lex.Read()
 				require.NoError(t, err)
 				require.Equal(t, expectedToken, actualToken)
 			}
