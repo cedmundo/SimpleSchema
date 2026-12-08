@@ -247,31 +247,35 @@ func (l *Lexer) tryReadString() (Token, error) {
 
 	value := strings.Builder{}
 
-	for l.current != '\n' && l.current != 0 {
-		err := l.advanceRune()
-		if err != nil {
-			return Token{}, err
+	// skip opening quote
+	err := l.advanceRune()
+	if err != nil {
+		return Token{}, err
+	}
+
+	for l.current != '"' {
+		if l.current == '\n' || l.current == 0 {
+			return Token{}, ErrUnterminatedStringLiteral
 		}
 
 		if l.current == '\\' {
+			// leaves the cursor just after the escape, which may be
+			// another escape or the closing quote
 			err = l.decodeEscapeSequence(&value)
 			if err != nil {
 				return Token{}, err
 			}
-		}
-
-		if l.current == '"' {
-			break
+			continue
 		}
 
 		value.WriteRune(l.current)
+		err = l.advanceRune()
+		if err != nil {
+			return Token{}, err
+		}
 	}
 
-	if l.current != '"' {
-		return Token{}, ErrUnterminatedStringLiteral
-	}
-
-	err := l.advanceRune()
+	err = l.advanceRune()
 	if err != nil {
 		return Token{}, err
 	}

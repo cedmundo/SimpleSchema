@@ -196,6 +196,27 @@ func TestLexer_SingleScans(t *testing.T) {
 			},
 		},
 		{
+			name:  "lex consecutive escape sequences",
+			input: `"\n\t\x41\u3071\\"`,
+			expectedTokens: []lexer.Token{
+				{Tag: lexer.TokenTagString, Value: "\n\tA\u3071\\"},
+				{Tag: lexer.TokenTagEOF},
+			},
+		},
+		{
+			name:  "lex escape followed by escaped quote",
+			input: `"\t\""`,
+			expectedTokens: []lexer.Token{
+				{Tag: lexer.TokenTagString, Value: "\t\""},
+				{Tag: lexer.TokenTagEOF},
+			},
+		},
+		{
+			name:          "lex string broken by new line",
+			input:         "\"a\nb\"",
+			expectedError: lexer.ErrUnterminatedStringLiteral,
+		},
+		{
 			name:          "lex unterminated string",
 			input:         `"a`,
 			expectedError: lexer.ErrUnterminatedStringLiteral,
